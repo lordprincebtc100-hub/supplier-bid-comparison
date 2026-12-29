@@ -1,5 +1,9 @@
 # Supplier Bid Comparison
 
+[Open calculator](https://supplier-bid-comparison.humaneadage4096.chatgpt.site)
+
+**Scenario** · Order volume rises by 10% (rounded up to units). The comparison keeps all other inputs fixed. Save plan downloads the current inputs and labels as unencrypted JSON. Open saved plan validates the file and recalculates results. Pinned comparisons are temporary.
+
 Compare supplier quotes for the same product, including delivery fees and minimum order sizes, to find the lowest total cost.
 
 For each supplier, the calculator buys enough to meet both your needs and the minimum order. It shows the extra units and how much more each offer costs than the lowest bid.
