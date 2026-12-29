@@ -1,0 +1,12 @@
+{
+  "name": "supplier-bid-comparison",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "description": "Compare supplier quotes for the same product, including delivery fees and minimum order sizes, to find the lowest total cost."
+}
