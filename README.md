@@ -18,7 +18,7 @@ For 100 units, a bid of 4 with a minimum of 150 costs 600. A bid of 5 plus 30 de
 
 Intended users are procurement teams. Compare bids for the same product and currency. Enter unit prices, minimum purchase quantities and a flat delivery charge. Use zero for free delivery.
 
-**Features** — Compare delivered costs including minimum quantities and flag every tied lowest bid. Users can add, remove and edit rows, calculate, clear, load a worked example and print the result.
+**Features** — Compare delivered costs including minimum quantities and flag every tied lowest bid. The result now shows the next higher whole-unit demand at which the lowest-bid set changes, including exact ties. Rates, minimums and flat delivery fees are held fixed. For the two-bid example (A at 4 with minimum 150; B at 5 plus 30 delivery), the bids tie at 114 units; at 115 units A wins. With three or more suppliers, the first crossover includes the actual lowest bids, not just every pairwise intersection. Users can add, remove and edit rows, calculate, clear, load a worked example and print the result.
 
 **Outside v1** — Quality assessment, customs charges, currency conversion and procurement approval. No account, cloud sync or third-party integration.
 
@@ -56,7 +56,7 @@ The HTTPS host serves static files only. The DOM holds one editable plan plus an
 | Minimum units | 0.0 to 1000000.0, up to 0 decimal places |
 | Delivery fee | 0.0 to 1000000.0, up to 2 decimal places |
 
-`site/engine.js` parses decimal text to scaled integers, validates ranges and calculates the report. `site/app.js` reads the form and renders text safely. A recalculation visits each row a bounded number of times. Runtime and report space grow linearly with the row count.
+`site/engine.js` parses decimal text to scaled integers, validates ranges and calculates the report. `site/app.js` reads the form and renders text safely. The current-price report is linear in the number of bids. Demand sensitivity enumerates pairwise piecewise-linear crossing candidates (quadratic worst-case space), then evaluates the complete winner set at each candidate in ascending demand order (cubic worst-case time); the input is bounded at 50 bids and the search stops at the first change. It does not scan each unit up to a million.
 
 **Trust boundary** — No login or backend. Anyone with access to the tab can read the plan. No app storage, analytics or submission endpoints. The host may log page requests. Browser history restoration and print files are outside the app’s control. Use a private device, avoid identifiers and protect printouts.
 

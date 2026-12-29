@@ -50,6 +50,61 @@ function parse(value, [label, precision, min, max]) {
     );
   return Number(whole + fraction.padEnd(Number(precision), "0"));
 }
+// Delivered cost is piecewise linear: a flat minimum-order region and
+// a per-unit region. At whole-unit demand, the identity of the cheapest
+// set can change only near a pairwise line crossing or a minimum breakpoint.
+function winnersAt(rows, demand) {
+  const totals = rows.map(([rate, min, fee]) => Math.max(demand, min) * rate + fee);
+  const best = Math.min(...totals);
+  return { best, winners: totals.flatMap((cost, i) => cost === best ? [i + 1] : []) };
+}
+
+function nextWinnerChange(rows, demand) {
+  const max = settings[0][3];
+  const start = winnersAt(rows, demand);
+  const candidates = new Set();
+  const add = n => {
+    if (Number.isInteger(n) && n > demand && n <= max) candidates.add(n);
+  };
+  add(demand + 1);
+  for (const [, minimum] of rows) {
+    add(minimum);
+    add(minimum + 1);
+  }
+  // More than one winner can tie at an integer crossover or throughout a
+  // flat minimum region. Compare complete sets rather than one chosen row.
+  const segments = rows.map(([rate, min, fee]) => [
+    [0, min * rate + fee],
+    [rate, fee],
+  ]);
+  for (let a = 0; a < rows.length; a++) {
+    for (let b = a + 1; b < rows.length; b++) {
+      for (const [slopeA, interceptA] of segments[a]) {
+        for (const [slopeB, interceptB] of segments[b]) {
+          if (slopeA === slopeB) continue;
+          // Integer division truncates towards zero; surrounding integers
+          // cover an exact tie and the first discrete sign reversal.
+          const root = BigInt(interceptB - interceptA) / BigInt(slopeA - slopeB);
+          if (root < -2n || root > BigInt(max + 2)) continue;
+          for (let offset = -1; offset <= 2; offset++) add(Number(root) + offset);
+        }
+      }
+    }
+  }
+  for (const next of [...candidates].sort((a, b) => a - b)) {
+    const result = winnersAt(rows, next);
+    if (result.winners.join(",") !== start.winners.join(",")) {
+      const labels = result.winners.map(n => "Row " + n).join(", ");
+      return "Next demand crossover at " + next.toLocaleString("en-US") +
+        " units: " + labels +
+        (result.winners.length > 1 ? " tie for lowest" : " lowest") +
+        " · Delivered cost " + money(result.best);
+    }
+  }
+  return "No higher-volume change to the lowest-bid set within " +
+    max.toLocaleString("en-US") + " units.";
+}
+
 export function calculate(inputs, entries) {
   if (!Array.isArray(entries) || entries.length < 1 || entries.length > 50)
     throw Error("Include 1 to 50 rows.");
@@ -83,5 +138,6 @@ export function calculate(inputs, entries) {
         " above lowest",
       money(total),
     ]),
+    nextWinnerChange(rows, goal),
   ];
 }

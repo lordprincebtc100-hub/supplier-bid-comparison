@@ -38,6 +38,7 @@ def check(browser, directory):
             assert page.inner_text("[role=alert]")
             page.click("#sample")
             page.wait_for_selector("#scenario")
+            assert "Next demand crossover at 114 units: Row 1, Row 2 tie for lowest" in page.inner_text("#result")
             with page.expect_download() as saved:
                 page.click("#save")
             page.once("dialog", lambda dialog: dialog.accept())
