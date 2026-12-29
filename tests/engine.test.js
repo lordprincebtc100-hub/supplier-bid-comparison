@@ -52,3 +52,7 @@ test("reject malformed shapes and preserve the original inputs", () => {
   calculate(options, rows);
   assert.deepEqual(example, copy);
 });
+
+test("Minimum order crossover", () => {
+  assert.equal(calculate([100], [[4, 150, 0], [5, 50, 30]])[0], "530.00");
+});

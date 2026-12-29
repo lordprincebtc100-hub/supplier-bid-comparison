@@ -1,10 +1,14 @@
 # Supplier Bid Comparison
 
-## Project description
-
 Compare supplier quotes for the same product, including delivery fees and minimum order sizes, to find the lowest total cost.
 
 For each supplier, the calculator buys enough to meet both your needs and the minimum order. It shows the extra units and how much more each offer costs than the lowest bid.
+
+## Minimum order crossover
+
+For 100 units, a bid of 4 with a minimum of 150 costs 600. A bid of 5 plus 30 delivery wins at 530.
+
+[Calculation](site/engine.js) · [Regression test](tests/engine.test.js) · [Related work: Inventory Reorder Planner](https://github.com/lordprincebtc100-hub/inventory-reorder-planner) · [Portfolio](https://github.com/lordprincebtc100-hub/data-analysis-portfolio)
 
 ## How to use it
 
@@ -77,10 +81,6 @@ python3 -m http.server 8080 --bind 127.0.0.1 --directory site
 ```
 
 Open http://127.0.0.1:8080. For GitHub Pages select GitHub Actions under Settings → Pages, then run **Test and publish** manually from main. Pushes run tests only.
-
-## Unconfirmed requirements
-
-The target country, language and accessibility requirements, deployment owner, budget, deadlines, compliance review and any provider contracts remain unknown. This release targets individual, browser-only use. Confirm these details and conduct user acceptance testing before an operational rollout.
 
 ## Release and privacy
 
